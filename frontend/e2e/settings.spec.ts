@@ -102,6 +102,45 @@ test('mouse and touch reorder rooms and measurements, persist them and update th
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test('appearance previews select themes by card and keyboard and remain responsive', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore the demo' }).click();
+  await openSettings(page);
+  const appearance = page.getByRole('region', { name: 'Appearance', exact: true });
+  for (const mode of ['light', 'dark', 'system'])
+    await expect(appearance.getByTestId(`theme-preview-${mode}`)).toHaveAttribute('aria-hidden', 'true');
+  const halves = appearance.getByTestId('theme-preview-system').locator(':scope > [data-mode]');
+  await expect(halves).toHaveCount(2);
+  expect(Math.abs((await halves.nth(0).boundingBox())!.width - (await halves.nth(1).boundingBox())!.width)).toBeLessThanOrEqual(1);
+  await appearance.getByTestId('theme-preview-dark').click();
+  await expect(appearance.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 19, 29)');
+  await appearance.getByRole('radio', { name: 'Light', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await expect(appearance.getByRole('radio', { name: 'Light', exact: true })).toBeChecked();
+  await page.keyboard.press('ArrowRight');
+  await expect(appearance.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked();
+  await appearance.getByTestId('theme-preview-system').click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 19, 29)');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 246, 243)');
+  await page.reload();
+  await expect(appearance.getByRole('radio', { name: 'System', exact: true })).toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('smart-house.theme'))).toBe('system');
+  for (const width of [320, 599, 600, 900]) {
+    await page.setViewportSize({ width, height: 850 });
+    const system = (await appearance.getByTestId('theme-preview-system').boundingBox())!;
+    const light = (await appearance.getByTestId('theme-preview-light').boundingBox())!;
+    if (width < 600) expect(light.y).toBeGreaterThan(system.y + system.height);
+    else {
+      expect(light.y).toBe(system.y);
+      expect(light.x).toBeGreaterThan(system.x);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test('keyboard sorting supports cancellation and isolates saved orders when switching homes', async ({ page }) => {
   await page.route('**/api/v1/homes', async route => {
     const response = await route.fetch();

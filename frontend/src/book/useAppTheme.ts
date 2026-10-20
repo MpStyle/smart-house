@@ -1,14 +1,11 @@
 import { useMemo } from 'react';
 import { createTheme, useMediaQuery } from '@mui/material';
+import type { PaletteMode } from '@mui/material';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../entity/RootState';
 
-export function useAppTheme() {
-  const preference = useSelector((state: RootState) => state.preferences.theme);
-  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
-  const mode = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
-
-  return useMemo(() => createTheme({
+export function createAppTheme(mode: PaletteMode) {
+  return createTheme({
     palette: { 
       mode, 
       primary: { 
@@ -39,5 +36,13 @@ export function useAppTheme() {
         } 
       } 
     },
-  }), [mode]);
+  });
+}
+
+export function useAppTheme() {
+  const preference = useSelector((state: RootState) => state.preferences.theme);
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const mode = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+
+  return useMemo(() => createAppTheme(mode), [mode]);
 }

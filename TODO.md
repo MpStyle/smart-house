@@ -29,7 +29,30 @@
   AND all six languages provide the status labels and the existing tagline
   AND the settings browser test uses the current dark background without changing the palette
 
-- [ ] Nella sezione Settings Appearance mostrare una preview stilizzata di come apparirebbe lo stile chiaro e lo stile scuro, come fa GitHub nella sezione "Theme preferences" (https://github.com/settings/appearance)
+- [x] Nella sezione Settings Appearance mostrare una preview stilizzata di come apparirebbe lo stile chiaro e lo stile scuro, come fa GitHub nella sezione "Theme preferences" (https://github.com/settings/appearance)
+
+  **Scenario: Preview each appearance option**
+  GIVEN the user opens Settings Appearance
+  WHEN Light, Dark, and System options are displayed
+  THEN each option shows a decorative miniature dashboard using the application's current palette
+  AND Light is light, Dark is dark, and System is split equally between light and dark
+  AND previews contain no external images or real device data
+
+  **Scenario: Select and persist a theme**
+  GIVEN the appearance options have visible localized radio labels
+  WHEN the user clicks a card or its preview, or selects an option using the keyboard
+  THEN the theme is applied and saved immediately using the existing preference
+  AND the selected option has both a checked radio and a highlighted border
+  AND System continues to follow the operating system without changing its split preview
+
+  **Scenario: Keep appearance options responsive and accessible**
+  GIVEN the user views Appearance on a desktop or mobile screen
+  WHEN the viewport is at least 600 pixels wide
+  THEN the three cards appear side by side
+  WHEN the viewport is narrower than 600 pixels
+  THEN the cards are stacked without horizontal overflow
+  AND previews do not change accessible radio names or keyboard behavior
+
 - [ ] Nella pagina dashboard, quando il mouse è sopra al nome della stanza, far comparire l'icona freccia (la stessa presente nelle misurazioni con storico) di fianco al nome della stanza
 
 ## Backend

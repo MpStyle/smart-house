@@ -5,6 +5,7 @@ import Preferences from '../component/page/Settings/Preferences';
 import { preferences } from '../book/preferences';
 import { changeLanguage, store } from '../book/store';
 import { selectLanguage } from '../book/i18n';
+import { createAppTheme } from '../book/useAppTheme';
 
 vi.mock('../book/i18n', () => ({ selectLanguage: vi.fn() }));
 
@@ -66,6 +67,39 @@ describe('settings radio preferences', () => {
     expect(localStorage.getItem('smart-house.language')).toBe('it');
     expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(2);
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  });
+
+  it('shows decorative light, dark and split system previews using the application palettes', () => {
+    render(<Provider store={store}><Preferences /></Provider>);
+    for (const preference of ['light', 'dark', 'system'] as const) {
+      const preview = screen.getByTestId(`theme-preview-${preference}`);
+      expect(preview).toHaveAttribute('aria-hidden', 'true');
+      const modes = preference === 'system' ? ['light', 'dark'] as const : [preference];
+      expect(preview.children).toHaveLength(modes.length);
+      for (const [index, mode] of modes.entries()) {
+        expect(preview.children[index]).toHaveAttribute('data-mode', mode);
+        expect(preview.children[index]).toHaveStyle({ backgroundColor: createAppTheme(mode).palette.background.default });
+      }
+      expect(preview.closest('label')).toContainElement(screen.getByRole('radio', {
+        name: preference[0].toUpperCase() + preference.slice(1),
+      }));
+    }
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(9);
+  });
+
+  it('selects and saves a theme by clicking its preview without changing radio names', () => {
+    render(<Provider store={store}><Preferences /></Provider>);
+    fireEvent.click(screen.getByTestId('theme-preview-dark'));
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(localStorage.getItem('smart-house.theme')).toBe('dark');
+    const selectedBorder = getComputedStyle(screen.getByTestId('theme-preview-dark').closest('label')!).borderColor;
+    const otherBorder = getComputedStyle(screen.getByTestId('theme-preview-light').closest('label')!).borderColor;
+    expect(selectedBorder).not.toBe(otherBorder);
+    fireEvent.click(screen.getByTestId('theme-preview-system'));
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    expect(localStorage.getItem('smart-house.theme')).toBe('system');
+    expect(within(screen.getByRole('radiogroup', { name: 'Appearance' })).getAllByRole('radio', { checked: true })).toHaveLength(1);
   });
 
   it('disables only language options while translations are loading', () => {
