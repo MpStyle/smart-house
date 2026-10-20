@@ -11,6 +11,8 @@ import type { Home } from '../../../entity/Home';
 import type { RootState } from '../../../entity/RootState';
 import Failure from '../../common/Failure/Failure';
 import Loading from '../../common/Loading/Loading';
+import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
+import MetricIcon from '../Dashboard/MetricIcon';
 import IconPicker from './IconPicker';
 
 export default function DashboardCustomization({ home }: { home: Home }) {
@@ -51,13 +53,19 @@ export default function DashboardCustomization({ home }: { home: Home }) {
       const value = saved.rooms[room.id] ?? {};
       return <Paper key={room.id} component="section" aria-label={t('customizeRoom', { name: room.name })} variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={2}>
-          <Typography variant="h6" component="h3">{room.name}</Typography>
+          <Typography variant="h6" component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DisplayIcon icon={value.icon} />
+            {room.name}
+          </Typography>
           <FormControlLabel label={t('showRoom', { name: room.name })} control={<Switch checked={!value.hidden}
             onChange={(_, checked) => saveRoom(room.id, { hidden: !checked })} />} />
           <IconPicker label={t('roomIcon', { name: room.name })} icon={value.icon}
             change={icon => saveRoom(room.id, { icon })} />
           {room.measurements.map(item => <FormControlLabel key={item.id}
-            label={t('showMeasurement', { name: `${t(item.kind)} · ${item.deviceName}` })}
+            label={<Stack component="span" direction="row" spacing={1} alignItems="center">
+              <MetricIcon kind={item.kind} />
+              <span>{t('showMeasurement', { name: `${t(item.kind)} · ${item.deviceName}` })}</span>
+            </Stack>}
             control={<Switch checked={!value.hiddenMeasurementIds?.includes(item.id)}
               onChange={(_, checked) => saveRoom(room.id, {
                 hiddenMeasurementIds: checked ? (value.hiddenMeasurementIds ?? []).filter(id => id !== item.id)

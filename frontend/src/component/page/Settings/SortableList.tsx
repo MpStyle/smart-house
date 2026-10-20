@@ -7,8 +7,9 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
 
-interface SortableItem { id: string; label: string; detail?: string }
+interface SortableItem { id: string; label: string; detail?: string; icon?: ReactNode }
 interface SortableListProps { label: string; items: SortableItem[]; reorder: (ids: string[]) => void }
 
 function itemName(item: SortableItem): string {
@@ -25,6 +26,8 @@ function SortableRow({ item }: { item: SortableItem }) {
       aria-label={t('reorder', { name: itemName(item) })} sx={{ touchAction: 'none', cursor: isDragging ? 'grabbing' : 'grab' }}>
       <DragIndicator />
     </IconButton>
+    {item.icon && <Box component="span" aria-hidden="true"
+      sx={{ display: 'inline-flex', flexShrink: 0, color: 'primary.main' }}>{item.icon}</Box>}
     <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       <Typography>{item.label}</Typography>
       {item.detail && <Typography variant="body2" color="text.secondary">{item.detail}</Typography>}

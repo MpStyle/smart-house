@@ -133,6 +133,47 @@ test('built-in and uploaded icons persist, resize precisely, reset and reject in
   await expect(page.getByRole('banner').getByRole('combobox').locator('img')).toHaveCount(0);
 });
 
+test('settings names show matching decorative icons and update room previews immediately', async ({ page }) => {
+  await mockHome(page);
+  await page.goto('/#/settings');
+  const custom = page.getByRole('region', { name: 'Customize Living', exact: true });
+  const previews = [
+    custom.getByRole('heading', { name: 'Living', exact: true }),
+    page.getByRole('heading', { name: 'Readings in Living', exact: true }),
+    page.getByRole('list', { name: 'Room order', exact: true }).getByRole('listitem'),
+  ];
+  for (const preview of previews)
+    await expect(preview.getByTestId('HomeOutlinedIcon')).toBeVisible();
+  const reading = custom.getByRole('switch', { name: 'Show reading: Temperature · Sensor A', exact: true });
+  await expect(reading.locator('xpath=ancestor::label').getByTestId('ThermostatOutlinedIcon')).toBeVisible();
+  const handle = page.getByRole('button', { name: 'Reorder Temperature - Sensor A', exact: true });
+  await expect(handle.locator('..').getByTestId('ThermostatOutlinedIcon')).toHaveAttribute('aria-hidden', 'true');
+  await custom.getByRole('group', { name: 'Icon for room: Living', exact: true })
+    .getByRole('button', { name: 'Garden', exact: true }).click();
+  for (const preview of previews)
+    await expect(preview.getByTestId('YardOutlinedIcon')).toBeVisible();
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32; canvas.height = 32;
+    canvas.getContext('2d')!.fillRect(0, 0, 32, 32);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await custom.getByLabel('Upload image for Icon for room: Living', { exact: true })
+    .setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  for (const preview of previews) {
+    await expect(preview.locator('img')).toBeVisible();
+    await expect(preview.locator('img')).toHaveAttribute('alt', '');
+    await expect(preview.locator('img')).toHaveAttribute('aria-hidden', 'true');
+  }
+  await custom.getByRole('button', { name: 'Reset icon', exact: true }).click();
+  for (const preview of previews)
+    await expect(preview.getByTestId('HomeOutlinedIcon')).toBeVisible();
+  await reading.uncheck();
+  await expect(reading).not.toBeChecked();
+  await expect(handle).toHaveAccessibleName('Reorder Temperature - Sensor A');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('demo app bar stays one line, back fits on mobile and scroll direction controls visibility', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Explore the demo' }).click();

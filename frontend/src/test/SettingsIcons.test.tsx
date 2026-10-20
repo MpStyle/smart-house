@@ -1,0 +1,143 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useSnapshotQuery } from '../api/api';
+import { preferences } from '../book/preferences';
+import { store } from '../book/store';
+import DashboardCustomization from '../component/page/Settings/DashboardCustomization';
+import DashboardOrdering from '../component/page/Settings/DashboardOrdering';
+import type { DashboardCustomizations } from '../entity/DashboardCustomization';
+
+vi.mock('../api/api', async importOriginal => ({
+  ...await importOriginal<typeof import('../api/api')>(),
+  useSnapshotQuery: vi.fn(),
+}));
+vi.mock('../book/i18n', () => ({ selectLanguage: vi.fn() }));
+
+const home = { id: 'icons-home', name: 'Home', timezone: 'UTC' };
+const measurement = {
+  id: 'temperature', kind: 'temperature', deviceName: 'Sensor', value: 21, unit: '°C',
+  measuredAt: null, hasHistory: true, updateFailed: false, status: 'unavailable' as const, sampleMinutes: null,
+};
+const rooms = [
+  { id: 'living', name: 'Living', measurements: [measurement, { ...measurement, id: 'humidity', kind: 'humidity' }] },
+  { id: 'office', name: 'Office', measurements: [{ ...measurement, id: 'co2', kind: 'co2' }] },
+];
+
+beforeEach(() => {
+  store.dispatch(preferences.actions.setCustomizations({}));
+  store.dispatch(preferences.actions.setRoomOrder({ homeId: home.id, ids: [] }));
+  store.dispatch(preferences.actions.setMeasurementOrder({ homeId: home.id, roomId: 'living', ids: [] }));
+  localStorage.clear();
+  vi.mocked(useSnapshotQuery).mockReturnValue({
+    currentData: { homeId: home.id, timezone: 'UTC', fetchedAt: '2026-10-20T10:00:00Z', rooms, warnings: [] },
+    isSuccess: true, isError: false, isFetching: false, refetch: vi.fn(),
+  } as ReturnType<typeof useSnapshotQuery>);
+});
+afterEach(() => { cleanup(); localStorage.clear(); });
+
+function renderSettings() {
+  render(<Provider store={store}>
+    <DashboardCustomization home={home} />
+    <DashboardOrdering home={home} />
+  </Provider>);
+}
+
+function roomPreviews() {
+  return [
+    screen.getByRole('heading', { level: 3, name: 'Living' }),
+    screen.getByRole('heading', { level: 3, name: 'Readings in Living' }),
+    within(screen.getByRole('list', { name: 'Room order' })).getByText('Living').closest('li')!,
+  ];
+}
+
+function expectRoomIcon(testId: string) {
+  for (const preview of roomPreviews()) {
+    const icon = within(preview).getByTestId(testId);
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon.compareDocumentPosition(preview.lastChild!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+}
+
+describe('dashboard icons in settings', () => {
+  it('shows decorative default room icons and matching measurement icons beside names in both sections', () => {
+    renderSettings();
+    expectRoomIcon('HomeOutlinedIcon');
+    for (const [name, icon] of [
+      ['Temperature', 'ThermostatOutlinedIcon'], ['Humidity', 'WaterDropOutlinedIcon'], ['CO₂', 'Co2Icon'],
+    ]) {
+      const toggle = screen.getByRole('switch', { name: `Show reading: ${name} · Sensor` });
+      expect(within(toggle.closest('label')!).getByTestId(icon)).toHaveAttribute('aria-hidden', 'true');
+      const handle = screen.getByRole('button', { name: `Reorder ${name} - Sensor` });
+      expect(within(handle.closest('li')!).getByTestId(icon)).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('updates every room preview when choosing and resetting a built-in icon', () => {
+    renderSettings();
+    const room = within(screen.getByRole('region', { name: 'Customize Living' }));
+    fireEvent.click(within(room.getByRole('group', { name: 'Icon for room: Living' })).getByRole('button', { name: 'Garden' }));
+    expectRoomIcon('YardOutlinedIcon');
+    expect(JSON.parse(localStorage.getItem('smart-house.dashboardCustomizations')!)[home.id].rooms.living.icon)
+      .toEqual({ kind: 'builtIn', name: 'garden' });
+    fireEvent.click(room.getByRole('button', { name: 'Reset icon' }));
+    expectRoomIcon('HomeOutlinedIcon');
+  });
+
+  it('shows saved uploaded room images in all previews and restores defaults on reset', () => {
+    const data = 'data:image/png;base64,YQ==';
+    store.dispatch(preferences.actions.setCustomizations({
+      [home.id]: { rooms: { living: { icon: { kind: 'image', data } } } },
+    }));
+    renderSettings();
+    for (const preview of roomPreviews()) {
+      const image = preview.querySelector('img')!;
+      expect(image).toHaveAttribute('src', data);
+      expect(image).toHaveAttribute('alt', '');
+      expect(image).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('region', { name: 'Customize Living' })).getByRole('button', { name: 'Reset icon' }));
+    expectRoomIcon('HomeOutlinedIcon');
+  });
+
+  it('keeps hidden entries editable and preserves their icons and saved order', () => {
+    store.dispatch(preferences.actions.setCustomizations({
+      [home.id]: { rooms: { living: {
+        hidden: true, hiddenMeasurementIds: ['temperature'], icon: { kind: 'builtIn', name: 'bedroom' },
+      } } },
+    }));
+    store.dispatch(preferences.actions.setRoomOrder({ homeId: home.id, ids: ['office', 'living'] }));
+    store.dispatch(preferences.actions.setMeasurementOrder({ homeId: home.id, roomId: 'living', ids: ['humidity', 'temperature'] }));
+    renderSettings();
+    expectRoomIcon('BedOutlinedIcon');
+    expect(screen.getByRole('switch', { name: 'Show room: Living' })).not.toBeChecked();
+    const toggle = screen.getByRole('switch', { name: 'Show reading: Temperature · Sensor' });
+    expect(toggle).not.toBeChecked();
+    expect(within(screen.getByRole('list', { name: 'Room order' })).getAllByRole('listitem').map(item => item.textContent))
+      .toEqual(['Office', 'Living']);
+    expect(within(screen.getByRole('list', { name: 'Readings in Living' })).getAllByRole('listitem').map(item => item.textContent))
+      .toEqual(['HumiditySensor', 'TemperatureSensor']);
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expectRoomIcon('BedOutlinedIcon');
+  });
+
+  it('preserves every previous room preview and reports an error when saving fails', () => {
+    const previous: DashboardCustomizations = {
+      [home.id]: { rooms: { living: { icon: { kind: 'builtIn', name: 'bedroom' } } } },
+    };
+    store.dispatch(preferences.actions.setCustomizations(previous));
+    localStorage.setItem('smart-house.dashboardCustomizations', JSON.stringify(previous));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Full', 'QuotaExceededError'); });
+    renderSettings();
+    const picker = within(screen.getByRole('group', { name: 'Icon for room: Living' }));
+    fireEvent.click(picker.getByRole('button', { name: 'Garden' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Your previous settings have been kept');
+    expectRoomIcon('BedOutlinedIcon');
+    expect(store.getState().preferences.dashboardCustomizations).toEqual(previous);
+    expect(JSON.parse(localStorage.getItem('smart-house.dashboardCustomizations')!)).toEqual(previous);
+  });
+});

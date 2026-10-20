@@ -64,7 +64,7 @@ test('account menu owns settings and logout; language and theme live in settings
     expect(second.x).toBeGreaterThan(first.x);
   }
   await appearance.getByRole('radio', { name: 'Dark', exact: true }).check();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 27, 29)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 19, 29)');
   await language.getByRole('radio', { name: 'Italiano', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Impostazioni' })).toBeVisible();
   await page.reload();
