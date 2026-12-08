@@ -51,12 +51,22 @@ function roomPreviews() {
   ];
 }
 
+function measurementRow(name: string) {
+  const label = screen.getByText(`Show reading: ${name}`);
+  return label.parentElement!.parentElement!.parentElement!;
+}
+
 function expectRoomIcon(testId: string) {
   for (const preview of roomPreviews()) {
     const icon = within(preview).getByTestId(testId);
     expect(icon).toHaveAttribute('aria-hidden', 'true');
     expect(icon.compareDocumentPosition(preview.lastChild!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   }
+}
+
+function expectRoomIconColor(color: string) {
+  for (const preview of roomPreviews())
+    expect(within(preview).getByTestId('HomeOutlinedIcon')).toHaveStyle({ color });
 }
 
 describe('dashboard icons in settings', () => {
@@ -66,8 +76,9 @@ describe('dashboard icons in settings', () => {
     for (const [name, icon] of [
       ['Temperature', 'ThermostatOutlinedIcon'], ['Humidity', 'WaterDropOutlinedIcon'], ['CO₂', 'Co2Icon'],
     ]) {
-      const toggle = screen.getByRole('switch', { name: `Show reading: ${name} · Sensor` });
-      expect(within(toggle.closest('label')!).getByTestId(icon)).toHaveAttribute('aria-hidden', 'true');
+      const row = measurementRow(`${name} · Sensor`);
+      expect(within(row).getByRole('switch')).toBeInTheDocument();
+      expect(within(row).getByTestId(icon)).toHaveAttribute('aria-hidden', 'true');
       const handle = screen.getByRole('button', { name: `Reorder ${name} - Sensor` });
       expect(within(handle.closest('li')!).getByTestId(icon)).toHaveAttribute('aria-hidden', 'true');
     }
@@ -96,6 +107,7 @@ describe('dashboard icons in settings', () => {
       expect(image).toHaveAttribute('src', data);
       expect(image).toHaveAttribute('alt', '');
       expect(image).toHaveAttribute('aria-hidden', 'true');
+      expect(image.style.color).toBe('');
     }
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     fireEvent.click(within(screen.getByRole('region', { name: 'Customize Living' })).getByRole('button', { name: 'Reset icon' }));
@@ -128,6 +140,35 @@ describe('dashboard icons in settings', () => {
     expect(reorderIcon).toHaveStyle({ color: 'rgb(21, 101, 192)' });
   });
 
+  it('chooses home and room icon colors independently and resets them to the theme color', () => {
+    renderSettings();
+    const homeColor = screen.getByRole('combobox', { name: 'Icon color for Home' });
+    const roomColor = screen.getByRole('combobox', { name: 'Icon color for Living' });
+
+    fireEvent.mouseDown(homeColor);
+    fireEvent.click(screen.getByRole('option', { name: 'Green' }));
+    fireEvent.mouseDown(roomColor);
+    fireEvent.click(screen.getByRole('option', { name: 'Orange' }));
+
+    expect(store.getState().preferences.dashboardCustomizations[home.id]).toMatchObject({
+      iconColor: 'green',
+      rooms: { living: { iconColor: 'orange' } },
+    });
+    expect(JSON.parse(localStorage.getItem('smart-house.dashboardCustomizations')!)[home.id]).toMatchObject({
+      iconColor: 'green',
+      rooms: { living: { iconColor: 'orange' } },
+    });
+    expectRoomIconColor('rgb(230, 81, 0)');
+
+    fireEvent.mouseDown(homeColor);
+    fireEvent.click(screen.getByRole('option', { name: 'Automatic (theme)' }));
+    fireEvent.mouseDown(roomColor);
+    fireEvent.click(screen.getByRole('option', { name: 'Automatic (theme)' }));
+    expect(store.getState().preferences.dashboardCustomizations[home.id].iconColor).toBeUndefined();
+    expect(store.getState().preferences.dashboardCustomizations[home.id].rooms.living.iconColor).toBeUndefined();
+    expectRoomIconColor('rgb(25, 118, 210)');
+  });
+
   it('keeps hidden entries editable and preserves their icons and saved order', () => {
     store.dispatch(preferences.actions.setCustomizations({
       [home.id]: { rooms: { living: {
@@ -139,7 +180,9 @@ describe('dashboard icons in settings', () => {
     renderSettings();
     expectRoomIcon('BedOutlinedIcon');
     expect(screen.getByRole('switch', { name: 'Show room: Living' })).not.toBeChecked();
-    const toggle = screen.getByRole('switch', { name: 'Show reading: Temperature · Sensor' });
+    const roomColor = screen.getByRole('combobox', { name: 'Icon color for Living' });
+    expect(roomColor).toHaveAttribute('aria-disabled', 'true');
+    const toggle = within(measurementRow('Temperature · Sensor')).getByRole('switch');
     expect(toggle).not.toBeChecked();
     expect(within(screen.getByRole('list', { name: 'Room order' })).getAllByRole('listitem').map(item => item.textContent))
       .toEqual(['Office', 'Living']);
@@ -148,6 +191,8 @@ describe('dashboard icons in settings', () => {
     fireEvent.click(toggle);
     expect(toggle).toBeChecked();
     expectRoomIcon('BedOutlinedIcon');
+    fireEvent.click(screen.getByRole('switch', { name: 'Show room: Living' }));
+    expect(roomColor).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('preserves every previous room preview and reports an error when saving fails', () => {

@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Sichtbarkeit, Symbole und Farben im Dashboard",
-  "customizationHint": "Nur in diesem Browser gespeichert, getrennt für jedes Zuhause. Ausgeblendete Räume und Messwerte erscheinen weder im Dashboard noch in den Raumdetails; hier können Sie sie wieder einblenden. Wählen Sie für jeden Messwert eine Farbe; gleiche Einheiten teilen sich eine Standardfarbe, verschiedene Einheiten erhalten unterschiedliche Farben.",
+  "customizationHint": "Nur in diesem Browser gespeichert, getrennt für jedes Zuhause. Ausgeblendete Räume und Messwerte erscheinen weder im Dashboard noch in den Raumdetails; hier können Sie sie wieder einblenden. Wählen Sie für jeden Messwert eine Farbe; gleiche Einheiten teilen sich eine Standardfarbe, verschiedene Einheiten erhalten unterschiedliche Farben. Sie können auch Farben für Zuhause- und Raumsymbole festlegen; hochgeladene Bilder behalten ihre Originalfarben.",
   "showRoom": "Raum anzeigen: {{name}}",
   "showMeasurement": "Messwert anzeigen: {{name}}",
   "measurementColorFor": "Farbe für {{name}}",
   "automaticColor": "Automatisch ({{unit}})",
+  "iconColorFor": "Symbolfarbe für {{name}}",
+  "automaticIconColor": "Automatisch (Farbschema)",
   "customizeRoom": "{{name}} anpassen",
   "homeIcon": "Symbol für Zuhause: {{name}}",
   "roomIcon": "Symbol für Raum: {{name}}",

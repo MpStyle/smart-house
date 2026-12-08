@@ -23,11 +23,13 @@ function isIcon(value: unknown): value is DisplayIcon {
 function isCustomizations(value: unknown): value is DashboardCustomizations {
   return isRecord(value) && Object.values(value).every(home =>
       isRecord(home) && (home.icon === undefined || isIcon(home.icon)) && isRecord(home.rooms)
+      && (home.iconColor === undefined || isMeasurementColor(home.iconColor))
       && (home.measurementColors === undefined || (isRecord(home.measurementColors)
         && Object.values(home.measurementColors).every(isMeasurementColor)))
       && Object.values(home.rooms).every(room => isRecord(room)
         && (room.hidden === undefined || typeof room.hidden === 'boolean')
         && (room.icon === undefined || isIcon(room.icon))
+        && (room.iconColor === undefined || isMeasurementColor(room.iconColor))
         && (room.hiddenMeasurementIds === undefined || (Array.isArray(room.hiddenMeasurementIds)
           && room.hiddenMeasurementIds.every(id => typeof id === 'string')))));
 }

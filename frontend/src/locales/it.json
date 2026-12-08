@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Visibilità, icone e colori della dashboard",
-  "customizationHint": "Salvate solo in questo browser, separatamente per ogni abitazione. Stanze e misurazioni nascoste non appaiono nella dashboard né nel dettaglio stanza; puoi sempre riattivarle qui. Scegli un colore per ogni misurazione: quelle con la stessa unità condividono il colore predefinito, mentre unità diverse hanno colori diversi.",
+  "customizationHint": "Salvate solo in questo browser, separatamente per ogni abitazione. Stanze e misurazioni nascoste non appaiono nella dashboard né nel dettaglio stanza; puoi sempre riattivarle qui. Scegli un colore per ogni misurazione: quelle con la stessa unità condividono il colore predefinito, mentre unità diverse hanno colori diversi. Puoi scegliere anche il colore delle icone dell'abitazione e delle stanze; le immagini caricate mantengono i propri colori.",
   "showRoom": "Mostra stanza: {{name}}",
   "showMeasurement": "Mostra misurazione: {{name}}",
   "measurementColorFor": "Colore per {{name}}",
   "automaticColor": "Automatico ({{unit}})",
+  "iconColorFor": "Colore dell'icona per {{name}}",
+  "automaticIconColor": "Automatico (tema)",
   "customizeRoom": "Personalizza {{name}}",
   "homeIcon": "Icona dell'abitazione: {{name}}",
   "roomIcon": "Icona della stanza: {{name}}",

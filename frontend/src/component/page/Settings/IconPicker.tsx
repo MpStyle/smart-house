@@ -2,16 +2,22 @@ import { useState } from 'react';
 import { Alert, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { builtInIcons, type DisplayIcon as IconValue } from '../../../entity/DashboardCustomization';
+import type { MeasurementColor } from '../../../entity/MeasurementColor';
 import { readIcon } from '../../../book/dashboardCustomization';
 import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
 
-export default function IconPicker({ label, icon, change }: { label: string; icon?: IconValue; change: (icon?: IconValue) => void }) {
+export default function IconPicker({ label, icon, color, change }: {
+  label: string;
+  icon?: IconValue;
+  color?: MeasurementColor;
+  change: (icon?: IconValue) => void;
+}) {
   const { t } = useTranslation();
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   return <Stack spacing={1}>
     <Stack direction="row" spacing={1} alignItems="center">
-      <DisplayIcon icon={icon} />
+      <DisplayIcon icon={icon} color={color} />
       <Typography>{label}</Typography>
     </Stack>
     <ToggleButtonGroup exclusive value={icon?.kind === 'builtIn' ? icon.name : null}
@@ -21,7 +27,7 @@ export default function IconPicker({ label, icon, change }: { label: string; ico
         if (value) { setError(false); change({ kind: 'builtIn', name: value }); }
       }}>
       {builtInIcons.map(name => <ToggleButton key={name} value={name} aria-label={t(`icon_${name}`)} title={t(`icon_${name}`)}>
-        <DisplayIcon icon={{ kind: 'builtIn', name }} />
+        <DisplayIcon icon={{ kind: 'builtIn', name }} color={color} />
       </ToggleButton>)}
     </ToggleButtonGroup>
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>

@@ -14,7 +14,7 @@ import Loading from '../../common/Loading/Loading';
 import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
 import MetricIcon from '../Dashboard/MetricIcon';
 import IconPicker from './IconPicker';
-import MeasurementColorPicker from './MeasurementColorPicker';
+import ColorPicker from './ColorPicker';
 import { defaultMeasurementColor, measurementColorValue } from '../../../book/measurementColors';
 import type { MeasurementColor } from '../../../entity/MeasurementColor';
 
@@ -63,8 +63,13 @@ export default function DashboardCustomization({ home }: { home: Home }) {
     {error && <Alert severity="error">{t('preferenceSaveError')}</Alert>}
 
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <IconPicker label={t('homeIcon', { name: home.name })} icon={saved.icon}
-        change={icon => save(current => ({ ...current, icon }))} />
+      <Stack spacing={2}>
+        <IconPicker label={t('homeIcon', { name: home.name })} icon={saved.icon} color={saved.iconColor}
+          change={icon => save(current => ({ ...current, icon }))} />
+        <ColorPicker label={t('iconColorFor', { name: home.name })} value={saved.iconColor}
+          automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
+          change={iconColor => save(current => ({ ...current, iconColor }))} />
+      </Stack>
     </Paper>
 
     {query.isError && <Failure retry={() => void query.refetch()} />}
@@ -77,15 +82,18 @@ export default function DashboardCustomization({ home }: { home: Home }) {
       return <Paper key={room.id} component="section" aria-label={t('customizeRoom', { name: room.name })} variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={2}>
           <Typography variant="h6" component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <DisplayIcon icon={value.icon} />
+            <DisplayIcon icon={value.icon} color={value.iconColor} />
             {room.name}
           </Typography>
 
           <FormControlLabel label={t('showRoom', { name: room.name })} control={<Switch checked={!value.hidden}
             onChange={(_, checked) => saveRoom(room.id, { hidden: !checked })} />} />
 
-          <IconPicker label={t('roomIcon', { name: room.name })} icon={value.icon}
+          <IconPicker label={t('roomIcon', { name: room.name })} icon={value.icon} color={value.iconColor}
             change={icon => saveRoom(room.id, { icon })} />
+          <ColorPicker label={t('iconColorFor', { name: room.name })} value={value.iconColor}
+            automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
+            disabled={value.hidden} change={iconColor => saveRoom(room.id, { iconColor })} />
 
           {room.measurements.map(item => {
             const name = `${t(item.kind)} · ${item.deviceName}`;
@@ -108,10 +116,11 @@ export default function DashboardCustomization({ home }: { home: Home }) {
                     <span>{t('showMeasurement', { name })}</span>
                   </Stack>
 
-                  <MeasurementColorPicker 
+                  <ColorPicker
                     disabled={value.hiddenMeasurementIds?.includes(item.id)}
                     label={t('measurementColorFor', { name })} 
-                    unit={item.unit}
+                    automaticLabel={t('automaticColor', { unit: item.unit })}
+                    automaticColorValue={measurementColorValue(defaultMeasurementColor(item.unit), theme.palette.mode)}
                     value={saved.measurementColors?.[item.id]}
                     change={selected => saveMeasurementColor(item.id, selected)} />
                 </Stack>

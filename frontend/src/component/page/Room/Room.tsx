@@ -41,7 +41,7 @@ export default function Room({ homes }: { homes: Home[] }) {
 
     {room && <>
       <Stack direction="row" alignItems="center" spacing={1}>
-        <DisplayIcon icon={customization?.rooms[room.id]?.icon} />
+        <DisplayIcon icon={customization?.rooms[room.id]?.icon} color={customization?.rooms[room.id]?.iconColor} />
         <Typography variant="h5" component="h2" sx={{ overflowWrap: 'anywhere' }}>{room.name}</Typography>
       </Stack>
 

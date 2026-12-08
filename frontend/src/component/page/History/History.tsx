@@ -43,7 +43,8 @@ export default function History({ homes }: HistoryProps) {
           component={RouterLink} 
           to={createRoomRoute(home.id, room?.id ?? '')}>
 
-          {!!customization && !!room && <DisplayIcon icon={customization?.rooms[room.id]?.icon} sx={{ mr: 0.5 }} />}
+          {!!customization && !!room && <DisplayIcon icon={customization?.rooms[room.id]?.icon}
+            color={customization?.rooms[room.id]?.iconColor} sx={{ mr: 0.5 }} />}
           
           {room?.name}
         </Link>

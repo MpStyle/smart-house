@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Dashboard visibility, icons and colors",
-  "customizationHint": "Saved only in this browser, separately for each home. Hidden rooms and readings are omitted from the dashboard and room details; you can always restore them here. Choose a color for each reading; readings with the same unit share a default color, while different units get different colors.",
+  "customizationHint": "Saved only in this browser, separately for each home. Hidden rooms and readings are omitted from the dashboard and room details; you can always restore them here. Choose a color for each reading; readings with the same unit share a default color, while different units get different colors. You can also choose colors for the home and room icons; uploaded images keep their original colors.",
   "showRoom": "Show room: {{name}}",
   "showMeasurement": "Show reading: {{name}}",
   "measurementColorFor": "Color for {{name}}",
   "automaticColor": "Automatic ({{unit}})",
+  "iconColorFor": "Icon color for {{name}}",
+  "automaticIconColor": "Automatic (theme)",
   "customizeRoom": "Customize {{name}}",
   "homeIcon": "Icon for home: {{name}}",
   "roomIcon": "Icon for room: {{name}}",

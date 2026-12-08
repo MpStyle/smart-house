@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Visibilité, icônes et couleurs du tableau de bord",
-  "customizationHint": "Enregistrées uniquement dans ce navigateur, pour chaque habitation. Les pièces et mesures masquées disparaissent du tableau de bord et des détails des pièces ; vous pouvez les réactiver ici. Choisissez une couleur pour chaque mesure ; celles de même unité partagent la couleur par défaut, et les unités différentes ont des couleurs distinctes.",
+  "customizationHint": "Enregistrées uniquement dans ce navigateur, pour chaque habitation. Les pièces et mesures masquées disparaissent du tableau de bord et des détails des pièces ; vous pouvez les réactiver ici. Choisissez une couleur pour chaque mesure ; celles de même unité partagent la couleur par défaut, et les unités différentes ont des couleurs distinctes. Vous pouvez aussi choisir la couleur des icônes de l’habitation et des pièces ; les images importées conservent leurs couleurs.",
   "showRoom": "Afficher la pièce : {{name}}",
   "showMeasurement": "Afficher la mesure : {{name}}",
   "measurementColorFor": "Couleur pour {{name}}",
   "automaticColor": "Automatique ({{unit}})",
+  "iconColorFor": "Couleur de l'icône pour {{name}}",
+  "automaticIconColor": "Automatique (thème)",
   "customizeRoom": "Personnaliser {{name}}",
   "homeIcon": "Icône de l'habitation : {{name}}",
   "roomIcon": "Icône de la pièce : {{name}}",

@@ -1,30 +1,30 @@
 import { Box, FormControl, InputLabel, MenuItem, Select, Stack, Typography, useTheme } from '@mui/material';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultMeasurementColor, measurementColorOptions, measurementColorValue } from '../../../book/measurementColors';
+import { measurementColorOptions, measurementColorValue } from '../../../book/measurementColors';
 import { isMeasurementColor, type MeasurementColor } from '../../../entity/MeasurementColor';
 
 const AUTOMATIC = 'automatic';
 
-interface MeasurementColorPickerProps {
+interface ColorPickerProps {
   label: string;
-  unit: string;
   value?: MeasurementColor;
+  automaticLabel: string;
+  automaticColorValue: string;
   disabled?: boolean;
   change: (color?: MeasurementColor) => void;
 }
 
-export default function MeasurementColorPicker({ label, unit, value, disabled, change }: MeasurementColorPickerProps) {
+export default function ColorPicker({ label, value, automaticLabel, automaticColorValue, disabled, change }: ColorPickerProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const id = useId();
-  const automaticColor = defaultMeasurementColor(unit);
 
-  function optionContent(color: MeasurementColor, title: string) {
+  function optionContent(color: string, title: string) {
     return <Stack direction="row" spacing={1} alignItems="center">
       <Box aria-hidden="true" sx={{
         width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
-        bgcolor: measurementColorValue(color, theme.palette.mode), border: '1px solid', borderColor: 'divider',
+        bgcolor: color, border: '1px solid', borderColor: 'divider',
       }} />
       <Typography variant="body2">{title}</Typography>
     </Stack>;
@@ -38,9 +38,12 @@ export default function MeasurementColorPicker({ label, unit, value, disabled, c
       label={label}
       value={value ?? AUTOMATIC}
       renderValue={selected => selected === AUTOMATIC
-        ? optionContent(automaticColor, t('automaticColor', { unit }))
+        ? optionContent(automaticColorValue, automaticLabel)
         : isMeasurementColor(selected)
-          ? optionContent(selected, t(measurementColorOptions.find(option => option.id === selected)?.labelKey ?? selected))
+          ? optionContent(
+            measurementColorValue(selected, theme.palette.mode),
+            t(measurementColorOptions.find(option => option.id === selected)?.labelKey ?? selected),
+          )
           : selected}
       onChange={event => {
         const selected = event.target.value;
@@ -48,9 +51,11 @@ export default function MeasurementColorPicker({ label, unit, value, disabled, c
         else if (isMeasurementColor(selected)) change(selected);
       }}
     >
-      <MenuItem value={AUTOMATIC}>{optionContent(automaticColor, t('automaticColor', { unit }))}</MenuItem>
+      <MenuItem value={AUTOMATIC}>{optionContent(automaticColorValue, automaticLabel)}</MenuItem>
       {measurementColorOptions.map(option =>
-        <MenuItem key={option.id} value={option.id}>{optionContent(option.id, t(option.labelKey))}</MenuItem>)}
+        <MenuItem key={option.id} value={option.id}>
+          {optionContent(measurementColorValue(option.id, theme.palette.mode), t(option.labelKey))}
+        </MenuItem>)}
     </Select>
   </FormControl>;
 }

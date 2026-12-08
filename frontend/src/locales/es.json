@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Visibilidad, iconos y colores del panel",
-  "customizationHint": "Se guardan solo en este navegador, por separado para cada vivienda. Las habitaciones y mediciones ocultas no aparecen en el panel ni en los detalles de la habitación; puedes restaurarlas aquí. Elige un color para cada medición; las que comparten unidad usan el mismo color predeterminado y las unidades distintas tienen colores diferentes.",
+  "customizationHint": "Se guardan solo en este navegador, por separado para cada vivienda. Las habitaciones y mediciones ocultas no aparecen en el panel ni en los detalles de la habitación; puedes restaurarlas aquí. Elige un color para cada medición; las que comparten unidad usan el mismo color predeterminado y las unidades distintas tienen colores diferentes. También puedes elegir colores para los iconos de la vivienda y las habitaciones; las imágenes cargadas conservan sus colores.",
   "showRoom": "Mostrar habitación: {{name}}",
   "showMeasurement": "Mostrar medición: {{name}}",
   "measurementColorFor": "Color para {{name}}",
   "automaticColor": "Automático ({{unit}})",
+  "iconColorFor": "Color del icono para {{name}}",
+  "automaticIconColor": "Automático (tema)",
   "customizeRoom": "Personalizar {{name}}",
   "homeIcon": "Icono de la vivienda: {{name}}",
   "roomIcon": "Icono de la habitación: {{name}}",

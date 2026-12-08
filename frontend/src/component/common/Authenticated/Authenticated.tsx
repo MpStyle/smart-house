@@ -55,7 +55,7 @@ export default function Authenticated({ session }: AuthenticatedProps) {
 
         <Select labelId="home-label" label={t('home')} value={home.id}
           renderValue={() => <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-            <DisplayIcon icon={customizations[home.id]?.icon} />
+            <DisplayIcon icon={customizations[home.id]?.icon} color={customizations[home.id]?.iconColor} />
             <Typography component="span" noWrap>{home.name}</Typography>
           </Box>}
           sx={{ '& .MuiSelect-select': { minWidth: '0 !important', py: 1, pl: 1 } }}
@@ -68,7 +68,7 @@ export default function Authenticated({ session }: AuthenticatedProps) {
           }}>
           {homes.map(item => <MenuItem key={item.id} value={item.id}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <DisplayIcon icon={customizations[item.id]?.icon} />{item.name}
+                <DisplayIcon icon={customizations[item.id]?.icon} color={customizations[item.id]?.iconColor} />{item.name}
               </Box>
             </MenuItem>)}
         </Select>

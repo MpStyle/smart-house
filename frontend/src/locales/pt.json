@@ -1,10 +1,12 @@
 {
   "customizeDashboard": "Visibilidade, ícones e cores do painel",
-  "customizationHint": "Guardados apenas neste navegador, separadamente para cada casa. Divisões e medições ocultas não aparecem no painel nem nos detalhes da divisão; pode reativá-las aqui. Escolha uma cor para cada medição; medições com a mesma unidade partilham a cor predefinida e unidades diferentes têm cores distintas.",
+  "customizationHint": "Guardados apenas neste navegador, separadamente para cada casa. Divisões e medições ocultas não aparecem no painel nem nos detalhes da divisão; pode reativá-las aqui. Escolha uma cor para cada medição; medições com a mesma unidade partilham a cor predefinida e unidades diferentes têm cores distintas. Também pode escolher cores para os ícones da casa e das divisões; as imagens carregadas mantêm as cores originais.",
   "showRoom": "Mostrar divisão: {{name}}",
   "showMeasurement": "Mostrar medição: {{name}}",
   "measurementColorFor": "Cor de {{name}}",
   "automaticColor": "Automático ({{unit}})",
+  "iconColorFor": "Cor do ícone para {{name}}",
+  "automaticIconColor": "Automático (tema)",
   "customizeRoom": "Personalizar {{name}}",
   "homeIcon": "Ícone da casa: {{name}}",
   "roomIcon": "Ícone da divisão: {{name}}",

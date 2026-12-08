@@ -33,14 +33,15 @@ export default function DashboardOrdering({ home }: { home: Home }) {
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography variant="h6" component="h3" sx={{ mb: 2 }}>{t('roomOrder')}</Typography>
         <SortableList label={t('roomOrder')} items={rooms.map(room => ({
-          id: room.id, label: room.name, icon: <DisplayIcon icon={customization?.rooms[room.id]?.icon} />,
+          id: room.id, label: room.name, icon: <DisplayIcon icon={customization?.rooms[room.id]?.icon}
+            color={customization?.rooms[room.id]?.iconColor} />,
         }))}
           reorder={ids => dispatch(preferences.actions.setRoomOrder({ homeId: home.id, ids }))} />
       </Paper>
       {rooms.map(room => <Paper key={room.id} component="section" aria-label={t('measurementOrder', { room: room.name })}
         variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography variant="h6" component="h3" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <DisplayIcon icon={customization?.rooms[room.id]?.icon} />
+          <DisplayIcon icon={customization?.rooms[room.id]?.icon} color={customization?.rooms[room.id]?.iconColor} />
           {t('measurementOrder', { room: room.name })}
         </Typography>
         <SortableList label={t('measurementOrder', { room: room.name })}
