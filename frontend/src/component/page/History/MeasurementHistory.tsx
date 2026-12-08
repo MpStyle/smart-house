@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { Alert, Box, CircularProgress, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography, Link } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useHistoryQuery } from '../../../api/api';
 import type { Home } from '../../../entity/Home';
 import type { Measurement } from '../../../entity/Measurement';
 import Failure from '../../common/Failure/Failure';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 
 const HistoryChart = lazy(() => import('./HistoryChart'));
 
@@ -33,7 +34,15 @@ export default function MeasurementHistory({ home, measurement, hours }: { home:
     <Paper component="section" aria-label={`${t(measurement.kind)} · ${measurement.deviceName}`} elevation={0}
       sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, p: { xs: 1, md: 3 }, minHeight: 400, minWidth: 0 }}>
 
-      <Typography variant="h6" component="h2" sx={{ px: 2 }}>{t(measurement.kind)} · {measurement.deviceName}</Typography>
+      <Breadcrumbs separator="›" aria-label="Room & device">           
+        <Typography color="text.secondary">
+          {measurement.deviceName}
+        </Typography>
+
+        <Typography color="text.secondary">
+          {t(measurement.kind)} · {measurement.unit}
+        </Typography>
+      </Breadcrumbs>
 
       {query.isFetching && <Box sx={{ height: 350, display: 'grid', placeItems: 'center' }}><CircularProgress aria-label={t('loading')} /></Box>}
 
@@ -42,7 +51,7 @@ export default function MeasurementHistory({ home, measurement, hours }: { home:
       {!query.isFetching && query.currentData && (query.currentData.points.some(point => point.value !== null)
         ? 
         <Suspense fallback={<CircularProgress aria-label={t('loading')} />}>
-          <HistoryChart history={query.currentData} label={t(measurement.kind)} language={i18n.language} timezone={home.timezone} hours={hours} />
+          <HistoryChart history={query.currentData} language={i18n.language} timezone={home.timezone} hours={hours} />
         </Suspense> 
         : 
         <Alert severity="info">{t('noData')}</Alert>)

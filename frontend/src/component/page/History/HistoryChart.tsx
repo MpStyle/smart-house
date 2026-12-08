@@ -5,12 +5,14 @@ import { formatTime, historySeries } from '../../../book/measurements';
 import type { History } from '../../../entity/History';
 
 interface HistoryChartProps {
-  history: History; label: string; language: string; timezone: string; hours: number;
+  history: History; label?: string; language: string; timezone: string; hours: number;
 }
 
 export default function HistoryChart({ history, label, language, timezone, hours }: HistoryChartProps) {
   const { t } = useTranslation();
   const series = useMemo(() => historySeries(history.points), [history.points]);
+  const chartLabel = label ? `${label} (${history.unit})` : undefined
+
   return <LineChart
     height={350}
     xAxis={[{
@@ -19,8 +21,11 @@ export default function HistoryChart({ history, label, language, timezone, hours
       valueFormatter: value => formatTime(new Date(value).toISOString(), timezone, language, hours > 12),
     }]}
     series={[{
-      data: series.map(point => point.value), label: `${label} (${history.unit})`,
-      curve: 'linear', showMark: false, connectNulls: false,
+      data: series.map(point => point.value), 
+      label: chartLabel,
+      curve: 'linear', 
+      showMark: false, 
+      connectNulls: false,
       valueFormatter: value => value === null ? t('unavailable')
         : `${new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(value)} ${history.unit}`,
     }]}
