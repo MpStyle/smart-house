@@ -109,5 +109,11 @@
   "maxWind": "Stärkster Wind heute",
   "maxWindAngle": "Richtung des stärksten Winds",
   "historyMissing": "Für diesen Messwert ist kein Verlauf verfügbar.",
-  "notFound": "Dieser Messwert ist nicht mehr verfügbar."
+  "notFound": "Dieser Messwert ist nicht mehr verfügbar.",
+  "homeSettings": "Zuhause-Einstellungen",
+  "homeIconHint": "Wähle ein Symbol und eine Farbe für dieses Zuhause. ",
+  "isVisibleInDashboard": "Im Dashboard sichtbar",
+  "roomIconHint": "Wähle ein Symbol und eine Farbe für diesen Raum. ",
+  "readings": "Messwerte",
+  "iconColor": "Symbolfarbe"
 }

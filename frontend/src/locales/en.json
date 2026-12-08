@@ -109,5 +109,11 @@
   "maxWind": "Maximum wind today",
   "maxWindAngle": "Maximum wind direction",
   "historyMissing": "This measurement has no supported history.",
-  "notFound": "This measurement is no longer available."
+  "notFound": "This measurement is no longer available.",
+  "homeSettings": "Home settings",
+  "homeIconHint": "Choose an icon and color for this home. ",
+  "isVisibleInDashboard": "Visible in dashboard",
+  "roomIconHint": "Choose an icon and color for this room. ",
+  "readings": "Readings",
+  "iconColor": "Icon color"
 }

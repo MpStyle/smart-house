@@ -7,7 +7,7 @@ import { readIcon } from '../../../book/dashboardCustomization';
 import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
 
 export default function IconPicker({ label, icon, color, change }: {
-  label: string;
+  label?: string;
   icon?: IconValue;
   color?: MeasurementColor;
   change: (icon?: IconValue) => void;
@@ -16,10 +16,11 @@ export default function IconPicker({ label, icon, color, change }: {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   return <Stack spacing={1}>
-    <Stack direction="row" spacing={1} alignItems="center">
-      <DisplayIcon icon={icon} color={color} />
-      <Typography>{label}</Typography>
-    </Stack>
+    {(!!icon || !!label) && <Stack direction="row" spacing={1} alignItems="center">
+      {!!icon && <DisplayIcon icon={icon} color={color} />}
+      {!!label && <Typography>{label}</Typography>}
+    </Stack>}
+
     <ToggleButtonGroup exclusive value={icon?.kind === 'builtIn' ? icon.name : null}
       aria-label={label} size="small" sx={{ flexWrap: 'wrap' }}
       onChange={(_, name: string | null) => {
@@ -30,6 +31,7 @@ export default function IconPicker({ label, icon, color, change }: {
         <DisplayIcon icon={{ kind: 'builtIn', name }} color={color} />
       </ToggleButton>)}
     </ToggleButtonGroup>
+    
     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
       <Button component="label" disabled={loading}>
         {t('uploadIcon')}

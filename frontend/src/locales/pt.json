@@ -109,5 +109,11 @@
   "maxWind": "Vento máximo de hoje",
   "maxWindAngle": "Direção do vento máximo",
   "historyMissing": "Esta medição não tem um histórico compatível.",
-  "notFound": "Esta medição já não está disponível."
+  "notFound": "Esta medição já não está disponível.",
+  "homeSettings": "Definições da casa",
+  "homeIconHint": "Escolha um ícone e uma cor para esta casa. ",
+  "isVisibleInDashboard": "Visível no painel",
+  "roomIconHint": "Escolha um ícone e uma cor para esta divisão. ",
+  "readings": "Medições",
+  "iconColor": "Cor do ícone"
 }

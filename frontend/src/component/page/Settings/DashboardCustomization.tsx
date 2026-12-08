@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, FormControlLabel, Paper, Stack, Switch, Typography, useTheme } from '@mui/material';
+import { Alert, FormControlLabel, Paper, Stack, Switch, Typography, useTheme, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useSnapshotQuery } from '../../../api/api';
@@ -56,19 +56,28 @@ export default function DashboardCustomization({ home }: { home: Home }) {
   }
 
   return <Stack spacing={3} component="section" aria-label={t('customizeDashboard')}>
-    <Typography variant="h5" component="h2">{t('customizeDashboard')}</Typography>
+    <Typography variant="h4" component="h2">{t('customizeDashboard')}</Typography>
 
     <Typography color="text.secondary">{t('customizationHint')}</Typography>
 
     {error && <Alert severity="error">{t('preferenceSaveError')}</Alert>}
 
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <Stack spacing={2}>
-        <IconPicker label={t('homeIcon', { name: home.name })} icon={saved.icon} color={saved.iconColor}
-          change={icon => save(current => ({ ...current, icon }))} />
-        <ColorPicker label={t('iconColorFor', { name: home.name })} value={saved.iconColor}
-          automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
-          change={iconColor => save(current => ({ ...current, iconColor }))} />
+      <Stack direction="row" spacing={1} alignItems="center">
+        <DisplayIcon icon={saved.icon} color={saved.iconColor} />
+        <Typography variant="h5" component="h3">{t('homeSettings')}</Typography>
+      </Stack>
+
+      <Stack spacing={2} sx={{ mt: 2 }}>
+        <Stack spacing={2}>
+          <Typography variant="h6" color="text.secondary">{t('homeIconHint')}</Typography>
+
+          <IconPicker change={icon => save(current => ({ ...current, icon }))} />
+          
+          <ColorPicker label={t('iconColor')} value={saved.iconColor}
+            automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
+            change={iconColor => save(current => ({ ...current, iconColor }))} />
+        </Stack>
       </Stack>
     </Paper>
 
@@ -81,51 +90,61 @@ export default function DashboardCustomization({ home }: { home: Home }) {
 
       return <Paper key={room.id} component="section" aria-label={t('customizeRoom', { name: room.name })} variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={2}>
-          <Typography variant="h6" component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="h5" component="h3" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <DisplayIcon icon={value.icon} color={value.iconColor} />
             {room.name}
           </Typography>
 
-          <FormControlLabel label={t('showRoom', { name: room.name })} control={<Switch checked={!value.hidden}
+          <FormControlLabel label={t('isVisibleInDashboard')} control={<Switch checked={!value.hidden}
             onChange={(_, checked) => saveRoom(room.id, { hidden: !checked })} />} />
 
-          <IconPicker label={t('roomIcon', { name: room.name })} icon={value.icon} color={value.iconColor}
-            change={icon => saveRoom(room.id, { icon })} />
-          <ColorPicker label={t('iconColorFor', { name: room.name })} value={value.iconColor}
-            automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
-            disabled={value.hidden} change={iconColor => saveRoom(room.id, { iconColor })} />
+          <Stack spacing={2}>
+            <Typography variant="h6" color="text.secondary">{t('roomIconHint')}</Typography>
 
-          {room.measurements.map(item => {
-            const name = `${t(item.kind)} · ${item.deviceName}`;
-            const color = saved.measurementColors?.[item.id] ?? defaultMeasurementColor(item.unit);
+            <IconPicker change={icon => saveRoom(room.id, { icon })} />
 
-            return <Stack key={item.id} direction="row">
-                <Switch 
-                  aria-label={t('showMeasurement', { name })}
-                  title={t('showMeasurement', { name })}
-                  checked={!value.hiddenMeasurementIds?.includes(item.id)}
-                  onChange={(_, checked) => saveRoom(room.id, {
-                    hiddenMeasurementIds: checked ? (value.hiddenMeasurementIds ?? []).filter(id => id !== item.id)
-                      : [...(value.hiddenMeasurementIds ?? []), item.id],
-                  })} />
-                
-                <Stack direction="column" spacing={2}>
-                  <Stack component="span" direction="row" spacing={1} alignItems="center">
-                    <MetricIcon kind={item.kind} color={measurementColorValue(color, theme.palette.mode)} />
+            <ColorPicker label={t('iconColor')} value={value.iconColor}
+              automaticLabel={t('automaticIconColor')} automaticColorValue={theme.palette.primary.main}
+              disabled={value.hidden} change={iconColor => saveRoom(room.id, { iconColor })} />
+          </Stack>
 
-                    <span>{t('showMeasurement', { name })}</span>
+          <Stack spacing={2}>
+            <Typography variant="h6" color="text.secondary">{t('readings')}</Typography>
+
+            <Box>
+            {room.measurements.map(item => {
+              const name = `${t(item.kind)} · ${item.deviceName}`;
+              const color = saved.measurementColors?.[item.id] ?? defaultMeasurementColor(item.unit);
+
+              return <Stack key={item.id} direction="row" spacing={2} sx={{ mb: 4 }}>
+                  <Switch 
+                    aria-label={t('showMeasurement', { name })}
+                    title={t('showMeasurement', { name })}
+                    checked={!value.hiddenMeasurementIds?.includes(item.id)}
+                    onChange={(_, checked) => saveRoom(room.id, {
+                      hiddenMeasurementIds: checked ? (value.hiddenMeasurementIds ?? []).filter(id => id !== item.id)
+                        : [...(value.hiddenMeasurementIds ?? []), item.id],
+                    })} />
+                  
+                  <Stack direction="column" spacing={2}>
+                    <Stack component="span" direction="row" spacing={1} alignItems="center">
+                      <MetricIcon kind={item.kind} color={measurementColorValue(color, theme.palette.mode)} />
+
+                      <span>{name}</span>
+                    </Stack>
+
+                    <ColorPicker
+                      disabled={value.hiddenMeasurementIds?.includes(item.id)}
+                      label={t('iconColor')} 
+                      automaticLabel={t('automaticColor', { unit: item.unit })}
+                      automaticColorValue={measurementColorValue(defaultMeasurementColor(item.unit), theme.palette.mode)}
+                      value={saved.measurementColors?.[item.id]}
+                      change={selected => saveMeasurementColor(item.id, selected)} />
                   </Stack>
-
-                  <ColorPicker
-                    disabled={value.hiddenMeasurementIds?.includes(item.id)}
-                    label={t('measurementColorFor', { name })} 
-                    automaticLabel={t('automaticColor', { unit: item.unit })}
-                    automaticColorValue={measurementColorValue(defaultMeasurementColor(item.unit), theme.palette.mode)}
-                    value={saved.measurementColors?.[item.id]}
-                    change={selected => saveMeasurementColor(item.id, selected)} />
-                </Stack>
-            </Stack>;
-          })}
+              </Stack>;
+            })}
+            </Box>
+        </Stack>
         </Stack>
       </Paper>;
     })}
