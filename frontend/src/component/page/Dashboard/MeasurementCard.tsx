@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Paper, Stack, Typography, useTheme } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,16 +7,22 @@ import type { Home } from '../../../entity/Home';
 import { measurementStatus } from '../../../book/measurements';
 import { createHistoryRoute } from '../../../book/routes';
 import MetricIcon from './MetricIcon';
+import type { MeasurementColor } from '../../../entity/MeasurementColor';
+import { defaultMeasurementColor, measurementColorValue } from '../../../book/measurementColors';
 
-interface MeasurementCardProps { measurement: Measurement; home: Home; now: number }
+interface MeasurementCardProps { measurement: Measurement; home: Home; now: number; measurementColor?: MeasurementColor }
 
-export default function MeasurementCard({ measurement, home, now }: MeasurementCardProps) {
+export default function MeasurementCard({ measurement, home, now, measurementColor }: MeasurementCardProps) {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
   const status = measurementStatus(measurement, now);
   const available = status !== 'unavailable';
+  const iconColor = measurementColorValue(measurementColor ?? defaultMeasurementColor(measurement.unit), theme.palette.mode);
   const content = <>
     <Stack direction="row" justifyContent="space-between" alignItems="center">
-      <Box sx={{ color: 'primary.main', bgcolor: 'action.hover', p: 1, borderRadius: 2, display: 'flex' }}><MetricIcon kind={measurement.kind} /></Box>
+      <Box sx={{ bgcolor: 'action.hover', p: 1, borderRadius: 2, display: 'flex' }}>
+        <MetricIcon kind={measurement.kind} color={iconColor} />
+      </Box>
       {measurement.hasHistory && <ArrowForward sx={{ fontSize: 18, color: 'text.secondary' }} />}
     </Stack>
 

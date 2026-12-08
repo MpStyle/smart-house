@@ -14,7 +14,9 @@ vi.mock('../api/api', async importOriginal => ({
   useSnapshotQuery: vi.fn(),
   useHistoryQuery: vi.fn(),
 }));
-vi.mock('../component/page/History/HistoryChart', () => ({ default: () => <p>Chart loaded</p> }));
+vi.mock('../component/page/History/HistoryChart', () => ({
+  default: ({ color }: { color: string }) => <p data-testid="history-chart-color">{color}</p>,
+}));
 vi.mock('../book/i18n', () => ({ selectLanguage: vi.fn() }));
 
 const home = { id: 'test-home', name: 'Test home', timezone: 'UTC' };
@@ -74,6 +76,25 @@ describe('room details', () => {
     renderRoom();
     expect(screen.getByRole('alert')).toHaveTextContent('no visible readings');
     expect(useHistoryQuery).not.toHaveBeenCalled();
+  });
+
+  it('uses the saved reading color for its history chart series', async () => {
+    store.dispatch(preferences.actions.setCustomizations({
+      [home.id]: { rooms: {}, measurementColors: { 'chart-a': 'orange' } },
+    }));
+    vi.mocked(useHistoryQuery).mockReturnValue({
+      isFetching: false, isError: false,
+      currentData: {
+        measurementId: 'chart-a', unit: '°C', from: '2026-10-02T09:00:00Z',
+        to: '2026-10-02T10:00:00Z', points: [{ time: '2026-10-02T10:00:00Z', value: 21 }],
+      },
+      refetch: vi.fn(),
+    } as ReturnType<typeof useHistoryQuery>);
+    renderRoom();
+    const colors = await screen.findAllByTestId('history-chart-color');
+    expect(colors).toHaveLength(2);
+    expect(colors[0]).toHaveTextContent('#1565c0');
+    expect(colors[1]).toHaveTextContent('#e65100');
   });
 });
 

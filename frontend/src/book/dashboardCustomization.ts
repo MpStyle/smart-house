@@ -1,4 +1,5 @@
 import { builtInIcons, type DashboardCustomizations, type DisplayIcon, type HomeCustomization } from '../entity/DashboardCustomization';
+import { isMeasurementColor } from '../entity/MeasurementColor';
 import type { Room } from '../entity/Room';
 
 export const MAX_ICON_FILE_BYTES = 2 * 1024 * 1024;
@@ -22,6 +23,8 @@ function isIcon(value: unknown): value is DisplayIcon {
 function isCustomizations(value: unknown): value is DashboardCustomizations {
   return isRecord(value) && Object.values(value).every(home =>
       isRecord(home) && (home.icon === undefined || isIcon(home.icon)) && isRecord(home.rooms)
+      && (home.measurementColors === undefined || (isRecord(home.measurementColors)
+        && Object.values(home.measurementColors).every(isMeasurementColor)))
       && Object.values(home.rooms).every(room => isRecord(room)
         && (room.hidden === undefined || typeof room.hidden === 'boolean')
         && (room.icon === undefined || isIcon(room.icon))

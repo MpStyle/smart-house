@@ -17,7 +17,10 @@ afterEach(() => { localStorage.clear(); vi.unstubAllGlobals(); });
 describe('local dashboard customizations', () => {
   it('round-trips home and room choices independently, accepting only supported icons', () => {
     const value: DashboardCustomizations = {
-      first: { icon: { kind: 'builtIn', name: 'home' }, rooms: { living: { hidden: true, hiddenMeasurementIds: ['a'] } } },
+      first: {
+        icon: { kind: 'builtIn', name: 'home' }, measurementColors: { a: 'orange' },
+        rooms: { living: { hidden: true, hiddenMeasurementIds: ['a'] } },
+      },
       second: { rooms: { living: { icon: { kind: 'image', data: 'data:image/webp;base64,YQ==' } } } },
     };
     persistCustomizations(value);
@@ -27,10 +30,11 @@ describe('local dashboard customizations', () => {
     for (const raw of ['{', '[]', 'null', '{"home":{}}',
       '{"home":{"rooms":{"room":{"hidden":"yes"}}}}',
       '{"home":{"rooms":{"room":{"hiddenMeasurementIds":[1]}}}}',
+      '{"home":{"rooms":{},"measurementColors":{"a":"chartreuse"}}}',
       '{"home":{"rooms":{},"icon":{"kind":"builtIn","name":"unknown"}}}',
       '{"home":{"rooms":{},"icon":{"kind":"image","data":"data:image/svg+xml;base64,YQ=="}}}'])
       expect(parseCustomizations(raw)).toEqual({});
-    expect(warn).toHaveBeenCalledTimes(8);
+    expect(warn).toHaveBeenCalledTimes(9);
   });
 
   it('enforces the exact optimized image byte limit including base64 padding', () => {
@@ -71,9 +75,15 @@ describe('local dashboard customizations', () => {
       'customizeDashboard', 'customizationHint', 'showRoom', 'showMeasurement', 'customizeRoom', 'homeIcon',
       'roomIcon', 'uploadIcon', 'uploadIconFor', 'resetIcon', 'iconLimits', 'iconUploadError',
       'preferenceSaveError', 'noVisibleMeasurements', 'roomNotFound',
+      'measurementColorFor', 'automaticColor',
     ].includes(key));
     for (const locale of [itTranslations, fr, de, es, pt])
       for (const key of keys) expect(locale).toHaveProperty(key, expect.any(String));
+    for (const locale of [en, itTranslations, fr, de, es, pt])
+      for (const color of [
+        'colorBlue', 'colorOrange', 'colorGreen', 'colorRed', 'colorPurple', 'colorBrown', 'colorPink', 'colorSlate',
+        'colorCyan', 'colorLime', 'colorTeal', 'colorIndigo', 'colorRust', 'colorViolet', 'colorAmber', 'colorNavy',
+      ]) expect(locale).toHaveProperty(color, expect.any(String));
   });
 });
 

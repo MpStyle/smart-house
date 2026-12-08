@@ -1,4 +1,4 @@
-import { Alert, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Paper, Stack, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSnapshotQuery } from '../../../api/api';
@@ -12,9 +12,11 @@ import Loading from '../../common/Loading/Loading';
 import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
 import MetricIcon from '../Dashboard/MetricIcon';
 import SortableList from './SortableList';
+import { defaultMeasurementColor, measurementColorValue } from '../../../book/measurementColors';
 
 export default function DashboardOrdering({ home }: { home: Home }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const dispatch = useDispatch<AppDispatch>();
   const query = useSnapshotQuery(home.id, { refetchOnMountOrArgChange: true });
   const order = useSelector((state: RootState) => state.preferences.dashboardOrders[home.id]);
@@ -44,7 +46,11 @@ export default function DashboardOrdering({ home }: { home: Home }) {
         <SortableList label={t('measurementOrder', { room: room.name })}
           items={room.measurements.map(measurement => ({
             id: measurement.id, label: t(measurement.kind), detail: measurement.deviceName,
-            icon: <MetricIcon kind={measurement.kind} />,
+            icon: <MetricIcon kind={measurement.kind}
+              color={measurementColorValue(
+                customization?.measurementColors?.[measurement.id] ?? defaultMeasurementColor(measurement.unit),
+                theme.palette.mode,
+              )} />,
           }))}
           reorder={ids => dispatch(preferences.actions.setMeasurementOrder({ homeId: home.id, roomId: room.id, ids }))} />
       </Paper>)}

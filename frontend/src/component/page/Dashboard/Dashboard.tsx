@@ -78,6 +78,7 @@ export default function Dashboard({ home, refreshHomes }: DashboardProps) {
         }}>
           {room.measurements.map(measurement => <MeasurementCard key={measurement.id} 
                                                                  measurement={measurement} 
+                                                                 measurementColor={customization?.measurementColors?.[measurement.id]}
                                                                  home={home} 
                                                                  now={now} />)}
         </Box>

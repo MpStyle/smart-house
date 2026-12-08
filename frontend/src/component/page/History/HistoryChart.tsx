@@ -5,10 +5,10 @@ import { formatTime, historySeries } from '../../../book/measurements';
 import type { History } from '../../../entity/History';
 
 interface HistoryChartProps {
-  history: History; label?: string; language: string; timezone: string; hours: number;
+  history: History; label?: string; language: string; timezone: string; hours: number; color: string;
 }
 
-export default function HistoryChart({ history, label, language, timezone, hours }: HistoryChartProps) {
+export default function HistoryChart({ history, label, language, timezone, hours, color }: HistoryChartProps) {
   const { t } = useTranslation();
   const series = useMemo(() => historySeries(history.points), [history.points]);
   const chartLabel = label ? `${label} (${history.unit})` : undefined
@@ -23,6 +23,7 @@ export default function HistoryChart({ history, label, language, timezone, hours
     series={[{
       data: series.map(point => point.value), 
       label: chartLabel,
+      color,
       curve: 'linear', 
       showMark: false, 
       connectNulls: false,

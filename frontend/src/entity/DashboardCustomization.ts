@@ -1,3 +1,5 @@
+import type { MeasurementColor } from './MeasurementColor';
+
 export const builtInIcons = ['home', 'apartment', 'living', 'bedroom', 'kitchen', 'bathroom', 'garden', 'office'] as const;
 export type BuiltInIcon = typeof builtInIcons[number];
 export type DisplayIcon = { kind: 'builtIn'; name: BuiltInIcon } | { kind: 'image'; data: string };
@@ -10,6 +12,7 @@ export interface RoomCustomization {
 
 export interface HomeCustomization {
   icon?: DisplayIcon;
+  measurementColors?: Record<string, MeasurementColor>;
   rooms: Record<string, RoomCustomization>;
 }
 

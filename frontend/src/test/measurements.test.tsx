@@ -46,6 +46,10 @@ describe('dashboard behavior', () => {
     expect(screen.getByText('Update failed')).toBeInTheDocument();
     expect(screen.getByText('Stale data')).toBeInTheDocument();
   });
+  it('uses the selected reading color for its icon', () => {
+    render(<MemoryRouter><MeasurementCard measurement={measurement} home={home} now={now} measurementColor="orange" /></MemoryRouter>);
+    expect(screen.getByTestId('ThermostatOutlinedIcon')).toHaveStyle({ color: 'rgb(230, 81, 0)' });
+  });
   it('does not show missing, malformed, future or non-finite samples as last known values', () => {
     for (const invalid of [
       { ...measurement, measuredAt: null },

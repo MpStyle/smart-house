@@ -102,6 +102,32 @@ describe('dashboard icons in settings', () => {
     expectRoomIcon('HomeOutlinedIcon');
   });
 
+  it('chooses a reading color independently and restores its automatic unit color', () => {
+    renderSettings();
+    const colorPicker = screen.getByRole('combobox', { name: 'Color for Temperature · Sensor' });
+    expect(colorPicker).toHaveTextContent('Automatic (°C)');
+
+    fireEvent.mouseDown(colorPicker);
+    fireEvent.click(screen.getByRole('option', { name: 'Orange' }));
+    expect(store.getState().preferences.dashboardCustomizations[home.id].measurementColors)
+      .toEqual({ temperature: 'orange' });
+    expect(JSON.parse(localStorage.getItem('smart-house.dashboardCustomizations')!)[home.id].measurementColors)
+      .toEqual({ temperature: 'orange' });
+    expect(colorPicker).toHaveTextContent('Orange');
+    const customizationIcon = within(screen.getByRole('region', { name: 'Customize Living' }))
+      .getAllByTestId('ThermostatOutlinedIcon')[0];
+    expect(customizationIcon).toHaveStyle({ color: 'rgb(230, 81, 0)' });
+    const reorderIcon = within(screen.getByRole('button', { name: 'Reorder Temperature - Sensor' }).closest('li')!)
+      .getByTestId('ThermostatOutlinedIcon');
+    expect(reorderIcon).toHaveStyle({ color: 'rgb(230, 81, 0)' });
+
+    fireEvent.mouseDown(colorPicker);
+    fireEvent.click(screen.getByRole('option', { name: 'Automatic (°C)' }));
+    expect(store.getState().preferences.dashboardCustomizations[home.id].measurementColors).toBeUndefined();
+    expect(colorPicker).toHaveTextContent('Automatic (°C)');
+    expect(reorderIcon).toHaveStyle({ color: 'rgb(21, 101, 192)' });
+  });
+
   it('keeps hidden entries editable and preserves their icons and saved order', () => {
     store.dispatch(preferences.actions.setCustomizations({
       [home.id]: { rooms: { living: {

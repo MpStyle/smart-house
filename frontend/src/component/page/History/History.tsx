@@ -59,7 +59,8 @@ export default function History({ homes }: HistoryProps) {
 
       {!measurement.hasHistory ? <Alert severity="info">{t('historyMissing')}</Alert> : <>
         <HistoryRange hours={hours} change={setHours} />
-        <MeasurementHistory home={home} measurement={measurement} hours={hours} />
+        <MeasurementHistory home={home} measurement={measurement} hours={hours}
+          measurementColor={customization?.measurementColors?.[measurement.id]} />
       </>}
     </>}
     {snapshot.isSuccess && !measurement && <Alert severity="info">{t('notFound')}</Alert>}

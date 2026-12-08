@@ -48,12 +48,14 @@ export default function Room({ homes }: { homes: Home[] }) {
       {cards.length > 0 && <Box data-testid="room-readings" sx={{
         display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }, gap: { xs: 1, sm: 2 },
       }}>
-        {cards.map(item => <MeasurementCard key={item.id} measurement={item} home={home} now={now} />)}
+        {cards.map(item => <MeasurementCard key={item.id} measurement={item} home={home} now={now}
+          measurementColor={customization?.measurementColors?.[item.id]} />)}
       </Box>}
 
       {charts.length > 0 && <>
         <HistoryRange hours={hours} change={setHours} />
-        {charts.map(item => <MeasurementHistory key={item.id} measurement={item} home={home} hours={hours} />)}
+        {charts.map(item => <MeasurementHistory key={item.id} measurement={item} home={home} hours={hours}
+          measurementColor={customization?.measurementColors?.[item.id]} />)}
       </>}
     </>}
     
