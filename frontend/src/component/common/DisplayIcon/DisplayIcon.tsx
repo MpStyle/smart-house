@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, SxProps } from '@mui/material';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined';
 import WeekendOutlined from '@mui/icons-material/WeekendOutlined';
@@ -14,9 +14,13 @@ const icons = {
   kitchen: KitchenOutlined, bathroom: BathtubOutlined, garden: YardOutlined, office: DeskOutlined,
 };
 
-export default function DisplayIcon({ icon }: { icon?: IconValue }) {
-  if (icon?.kind === 'image') return <Box component="img" src={icon.data} alt="" aria-hidden="true"
-    sx={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />;
+export default function DisplayIcon({ icon, sx }: { icon?: IconValue, sx?:SxProps }) {
+  if (icon?.kind === 'image') {
+    return <Box component="img" src={icon.data} alt="" aria-hidden="true"
+      sx={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0, ...sx }} />;
+  }
+
   const Icon = icons[icon?.name ?? 'home'];
-  return <Icon aria-hidden="true" sx={{ color: 'primary.main', flexShrink: 0 }} />;
+
+  return <Icon aria-hidden="true" sx={{ color: 'primary.main', flexShrink: 0, ...sx }} />;
 }

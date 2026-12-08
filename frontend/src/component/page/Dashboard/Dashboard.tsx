@@ -54,9 +54,13 @@ export default function Dashboard({ home, refreshHomes }: DashboardProps) {
         <Typography variant="h5" component="h2" sx={{ mb: 2, fontWeight: 600 }}>
           <Link component={RouterLink} to={createRoomRoute(home.id, room.id)} underline="hover" color="inherit"
             sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+
             <DisplayIcon icon={customization?.rooms[room.id]?.icon} />
+            
             {room.name}
+
             <ArrowForward sx={{ fontSize: 18, color: 'text.secondary' }} />
+
           </Link>
         </Typography>
 
