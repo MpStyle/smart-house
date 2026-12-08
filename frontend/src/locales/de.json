@@ -57,7 +57,6 @@
   "unavailable": "Nicht verfügbar",
   "stale": "Veraltete Daten",
   "updateFailed": "Aktualisierung fehlgeschlagen",
-  "noHistory": "Verlauf nicht verfügbar",
   "measured": "Gemessen um {{time}}",
   "sample": "30-Minuten-Messwert",
   "back": "Zurück",

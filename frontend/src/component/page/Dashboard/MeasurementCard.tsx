@@ -39,7 +39,6 @@ export default function MeasurementCard({ measurement, home, now }: MeasurementC
     </Typography>}
     {status === 'stale' && <Typography variant="caption" color="warning.main" sx={{ display: 'block', fontWeight: 600 }}>{t('stale')}</Typography>}
     {measurement.updateFailed && <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>{t('updateFailed')}</Typography>}
-    {!measurement.hasHistory && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{t('noHistory')}</Typography>}
   </>;
 
   const sx = {
