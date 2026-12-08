@@ -20,33 +20,43 @@ export default function Room({ homes }: { homes: Home[] }) {
   const { homeId, roomId } = useParams();
   const { t } = useTranslation();
   const home = homes.find(item => item.id === homeId);
-  const [hours, setHours] = useState(6);
+  const [hours, setHours] = useState(12);
   const now = useNow();
   const query = useSnapshotQuery(homeId ?? '', { skip: !home });
   const order = useSelector((state: RootState) => state.preferences.dashboardOrders[homeId ?? '']);
   const customization = useSelector((state: RootState) => state.preferences.dashboardCustomizations[homeId ?? '']);
   const room = visibleRooms(orderRooms(query.currentData?.rooms ?? [], order), customization).find(item => item.id === roomId);
-  if (!home) return <Navigate to={DASHBOARD_ROUTE} replace />;
+
+  if (!home) {
+    return <Navigate to={DASHBOARD_ROUTE} replace />;
+  }
+
   const cards = room?.measurements.filter(item => !item.hasHistory) ?? [];
   const charts = room?.measurements.filter(item => item.hasHistory) ?? [];
+
   return <Stack spacing={3}>
     {query.isError && <Failure retry={() => void query.refetch()} />}
+
     {query.isFetching && !query.currentData && <Loading />}
+
     {room && <>
       <Stack direction="row" alignItems="center" spacing={1}>
         <DisplayIcon icon={customization?.rooms[room.id]?.icon} />
         <Typography variant="h4" component="h1" sx={{ overflowWrap: 'anywhere' }}>{room.name}</Typography>
       </Stack>
+
       {cards.length > 0 && <Box data-testid="room-readings" sx={{
         display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }, gap: { xs: 1, sm: 2 },
       }}>
         {cards.map(item => <MeasurementCard key={item.id} measurement={item} home={home} now={now} />)}
       </Box>}
+
       {charts.length > 0 && <>
         <HistoryRange hours={hours} change={setHours} />
         {charts.map(item => <MeasurementHistory key={item.id} measurement={item} home={home} hours={hours} />)}
       </>}
     </>}
+    
     {query.isSuccess && !room && <Alert severity="info">{t('roomNotFound')}</Alert>}
   </Stack>;
 }
