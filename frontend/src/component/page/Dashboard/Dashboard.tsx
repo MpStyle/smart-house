@@ -17,6 +17,7 @@ import PageActions from '../../common/PageActions/PageActions';
 import MeasurementCard from './MeasurementCard';
 import IconButton from '@mui/material/IconButton';
 import DisplayIcon from '../../common/DisplayIcon/DisplayIcon';
+import ArrowForward from '@mui/icons-material/ArrowForward';
 
 interface DashboardProps { home: Home; refreshHomes: () => Promise<unknown> }
 
@@ -55,6 +56,7 @@ export default function Dashboard({ home, refreshHomes }: DashboardProps) {
             sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
             <DisplayIcon icon={customization?.rooms[room.id]?.icon} />
             {room.name}
+            <ArrowForward sx={{ fontSize: 18, color: 'text.secondary' }} />
           </Link>
         </Typography>
 

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Measurement } from '../../../entity/Measurement';
 import type { Home } from '../../../entity/Home';
-import { formatTime, measurementStatus } from '../../../book/measurements';
+import { measurementStatus } from '../../../book/measurements';
 import { createHistoryRoute } from '../../../book/routes';
 import MetricIcon from './MetricIcon';
 
